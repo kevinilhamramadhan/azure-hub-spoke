@@ -1,4 +1,4 @@
-# azure-tf: Infrastructure as Code Lab v2 "Kopi Order"
+# kopi-order-hub-spoke-terraform: Infrastructure as Code Lab v2 "Kopi Order"
 
 Kode Terraform untuk arsitektur hub-spoke AZ-104 Lab v2 (aplikasi pemesanan kopi). Resource awalnya
 dibuat lewat portal, lalu di-**import** ke Terraform. Mulai sekarang Terraform jadi satu-satunya sumber kebenaran.

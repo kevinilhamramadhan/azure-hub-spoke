@@ -44,3 +44,14 @@ variable "private_zone_name" {
   description = "Private DNS zone untuk nama VM internal (R12), auto-registration diatur di stack network."
   type        = string
 }
+
+variable "subscription_id" {
+  description = "ID subscription Azure untuk membangun ID import. Isi lewat environment variable TF_VAR_subscription_id; jangan ditulis di file yang di-commit."
+  type        = string
+  nullable    = false
+
+  validation {
+    condition     = can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", var.subscription_id))
+    error_message = "subscription_id harus berupa GUID."
+  }
+}

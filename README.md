@@ -53,7 +53,9 @@ Login dan pilih subscription:
 
 ```bash
 az login
-export ARM_SUBSCRIPTION_ID=00000000-0000-0000-0000-000000000000
+# Ambil ID dari sesi az login, jadi tidak pernah diketik atau di-commit.
+export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"   # dipakai provider azurerm
+export TF_VAR_subscription_id="$ARM_SUBSCRIPTION_ID"                  # dipakai blok import
 ```
 
 ## Alur kerja sehari-hari

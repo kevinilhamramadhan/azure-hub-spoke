@@ -29,15 +29,14 @@ ssh_public_key = {
   public_key          = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDpkBvN6hStBifoP636/mjuSwd7ckDM8GtJfr0e0uzU5yeYXvG4Qz/d1+dSDibEnyg4bvPz9Mbxcd4B7/lG3W2hsr4vNETCg0pELlDys4DL3IBfZi7FmUS19jNm/WzlcYSIc7ubp8N+G06O4P+bZrNLIga3Sne8H4+iiLpW/BkudGhhEmAetGZ/U9SrF0aqQXkgftfu8SO4TG8px/lt4TfZprMvhFuIrkywvmte6jUREpjsT1yQ9jYE2BOo2h0uslIBnFfCGY3OjV5nN8TwZMvwhBvbjhHPUxEXN4b0eemEueqaIDXGvMBRLXMgf92yMUKy8dc/h1AfZiLWEx3TZmS64FL/eJbCRAdX4vNc8Pug4KYotGJqAvnR9RIZ+YIHusP/H+bh5sGlvTxlJy7vZxoKMRWxx2hd+2M8CEyGti4kFvFtzlj1w60RAG+yjQb0IAjlcznBeL6LTLsWvtx2JPb3O5OGNAbM7bQ+i7NNLfbkIYS0Ip+R3UlCRXISK8/T7cU= generated-by-azure"
 }
 
-# nic_name = nama buatan portal (dipertahankan agar NIC tidak dibuat ulang saat import).
 virtual_machines = {
   "vm-nva01" = {
     resource_group_name   = "rg-kopi-hub"
     location              = "eastasia"
     subnet                = "nva"
     nic_name              = "vm-nva01382"
-    private_ip_address    = "10.40.0.132" # next hop UDR, harus statis
-    ip_forwarding_enabled = true          # R4: NVA meneruskan paket yang bukan untuk dirinya
+    private_ip_address    = "10.40.0.132"
+    ip_forwarding_enabled = true
     asgs                  = ["nva"]
   }
   "vm-web01" = {
@@ -74,7 +73,7 @@ virtual_machines = {
     location                     = "koreacentral"
     subnet                       = "db"
     nic_name                     = "vm-db01980"
-    private_ip_address           = "10.40.2.20" # dirujuk DATABASE_URL di vm-api01
+    private_ip_address           = "10.40.2.20"
     os_disk_storage_account_type = "Premium_LRS"
     asgs                         = ["data"]
   }
@@ -99,7 +98,7 @@ load_balancers = {
     location            = "koreacentral"
     frontend_name       = "fe-api"
     subnet              = "api"
-    private_ip_address  = "10.40.2.10" # dirujuk konfigurasi nginx (proxy_pass)
+    private_ip_address  = "10.40.2.10"
     frontend_zones      = ["1", "2", "3"]
     backend_pool_name   = "be-api"
     probe               = { name = "probe-health", protocol = "Http", port = 8080, request_path = "/health" }
@@ -110,7 +109,7 @@ load_balancers = {
 }
 
 storage_accounts = {
-  # R10: foto menu, hanya lewat private endpoint (endpoint publik mati total).
+
   "data" = {
     name                          = "stkopidata"
     resource_group_name           = "rg-kopi-data"
@@ -118,7 +117,7 @@ storage_accounts = {
     public_network_access_enabled = false
     containers                    = ["menu"]
   }
-  # R11: log nginx, endpoint publik hidup tapi firewall hanya mengizinkan subnet web (service endpoint).
+
   "log" = {
     name                          = "stkopilog"
     resource_group_name           = "rg-kopi-web"

@@ -1,7 +1,3 @@
-# ---------------------------------------------------------------------------
-# Lookup resource milik stack lain. Data source (bukan terraform_remote_state) supaya stack ini
-# tidak perlu akses baca ke file state stack lain, cukup ke resource Azure-nya.
-# ---------------------------------------------------------------------------
 data "azurerm_subnet" "this" {
   for_each = var.subnets
 
@@ -24,9 +20,6 @@ data "azurerm_private_dns_zone" "this" {
   resource_group_name = each.value.resource_group_name
 }
 
-# ---------------------------------------------------------------------------
-# Compute
-# ---------------------------------------------------------------------------
 resource "azurerm_ssh_public_key" "this" {
   name                = var.ssh_public_key.name
   resource_group_name = var.ssh_public_key.resource_group_name
@@ -62,9 +55,6 @@ module "vm" {
   }
 }
 
-# ---------------------------------------------------------------------------
-# Load balancer
-# ---------------------------------------------------------------------------
 resource "azurerm_public_ip" "lb" {
   for_each = { for k, lb in var.load_balancers : k => lb if lb.public_ip != null }
 
@@ -77,7 +67,7 @@ resource "azurerm_public_ip" "lb" {
   tags                = var.tags
 
   lifecycle {
-    # IP publik ini dirujuk DNS (alias) dan klien; jangan sampai terlepas karena perubahan tak sengaja.
+
     prevent_destroy = true
   }
 }
@@ -103,8 +93,6 @@ module "lb" {
   }
 }
 
-# Record apex (kopi.vine.my.id) sebagai ALIAS ke resource public IP, bukan IP literal: kalau IP berubah,
-# record ikut berubah otomatis, dan kalau public IP dihapus record jadi kosong (tidak menunjuk IP orang lain).
 resource "azurerm_dns_a_record" "apex" {
   name                = "@"
   zone_name           = var.public_dns_zone.name
@@ -114,9 +102,6 @@ resource "azurerm_dns_a_record" "apex" {
   tags                = var.tags
 }
 
-# ---------------------------------------------------------------------------
-# Storage
-# ---------------------------------------------------------------------------
 module "storage" {
   source   = "../../modules/storage-account"
   for_each = var.storage_accounts
@@ -146,30 +131,23 @@ resource "azurerm_private_endpoint" "this" {
     is_manual_connection           = false
   }
 
-  # Zone group: Azure membuat/menghapus record A <akun>.privatelink.blob.core.windows.net otomatis.
   private_dns_zone_group {
     name                 = each.value.dns_zone_group_name
     private_dns_zone_ids = [data.azurerm_private_dns_zone.this[each.value.private_dns_zone].id]
   }
 
   lifecycle {
-    # Azure menyimpan ID target dengan "resourcegroups" huruf kecil (PE dibuat lewat portal), sedangkan
-    # provider membandingkan string secara case-sensitive sehingga plan selalu ingin MEMBUAT ULANG PE.
-    # Target PE tidak pernah berubah tanpa mengganti storage account (yang sudah memaksa replace sendiri).
+
     ignore_changes = [private_service_connection[0].private_connection_resource_id]
   }
 }
 
-# ---------------------------------------------------------------------------
-# RBAC: managed identity VM ke data plane storage (pengganti access key)
-# ---------------------------------------------------------------------------
 resource "azurerm_role_assignment" "this" {
   for_each = var.role_assignments
 
   scope                = module.storage[each.value.storage_account].id
   role_definition_name = each.value.role
   principal_id         = module.vm[each.value.virtual_machine].principal_id
-  # Wajib untuk identity yang baru dibuat: melewati pengecekan replikasi Entra ID yang kadang
-  # belum melihat principal baru dan membuat apply gagal.
+
   principal_type = "ServicePrincipal"
 }

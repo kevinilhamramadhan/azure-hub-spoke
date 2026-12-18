@@ -13,7 +13,6 @@ plugin "azurerm" {
   source  = "github.com/terraform-linters/tflint-ruleset-azurerm"
 }
 
-# Standar penamaan Terraform: snake_case untuk resource, variable, output, module.
 rule "terraform_naming_convention" {
   enabled = true
 }

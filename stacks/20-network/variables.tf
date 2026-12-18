@@ -1,21 +1,21 @@
 variable "tags" {
-  description = "Tag wajib di semua resource (R15): project, owner, env. Diisi dari stacks/common.tfvars."
+  description = "Required tags on every resource: project, owner, env. Set from stacks/common.tfvars."
   type        = map(string)
 
   validation {
     condition     = alltrue([for k in ["project", "owner", "env"] : contains(keys(var.tags), k)])
-    error_message = "tags wajib berisi project, owner, dan env."
+    error_message = "tags must include project, owner, and env."
   }
 }
 
 variable "hub_vnet_key" {
-  description = "Key VNet hub di var.vnets. VNet lain dianggap spoke dan di-peering ke hub."
+  description = "Key of the hub VNet in var.vnets. All other VNets are spokes peered to the hub."
   type        = string
   default     = "hub"
 }
 
 variable "vnets" {
-  description = "VNet hub-spoke (R1). Key pendek (hub/web/api) dipakai sebagai referensi di variable lain."
+  description = "Hub-spoke VNets. Short keys (hub/web/api) are referenced by other variables."
   type = map(object({
     name                = string
     resource_group_name = string
@@ -33,7 +33,7 @@ variable "vnets" {
 }
 
 variable "application_security_groups" {
-  description = "ASG untuk aturan NSG berbasis peran VM (R6), key pendek => lokasi ASG."
+  description = "ASGs for role-based NSG rules, short key => ASG location."
   type = map(object({
     name                = string
     resource_group_name = string
@@ -43,8 +43,8 @@ variable "application_security_groups" {
 
 variable "network_security_groups" {
   description = <<-EOT
-    NSG per subnet. Di rules, source_asgs/destination_asgs berisi key dari var.application_security_groups
-    (bukan ID), supaya aturan bisa ditulis di tfvars.
+    NSGs per subnet. In rules, source_asgs/destination_asgs hold keys from var.application_security_groups
+    (not IDs), so rules can be written in tfvars.
   EOT
   type = map(object({
     name                = string
@@ -69,7 +69,7 @@ variable "network_security_groups" {
 }
 
 variable "route_tables" {
-  description = "Route table (UDR) yang memaksa trafik antar-spoke lewat NVA di hub (R4)."
+  description = "Route tables (UDRs) that force spoke-to-spoke traffic through the NVA in the hub."
   type = map(object({
     name                = string
     resource_group_name = string
@@ -84,7 +84,7 @@ variable "route_tables" {
 }
 
 variable "service_endpoint_policies" {
-  description = "Service endpoint policy: subnet hanya boleh ke storage account tertentu lewat service endpoint (R11)."
+  description = "Service endpoint policies: subnets may reach only specific storage accounts over the service endpoint."
   type = map(object({
     name                = string
     resource_group_name = string
@@ -96,7 +96,7 @@ variable "service_endpoint_policies" {
 }
 
 variable "private_link_dns" {
-  description = "Private DNS zone privatelink untuk private endpoint blob, beserta VNet yang meresolve-nya (R10)."
+  description = "privatelink private DNS zone for the blob private endpoint, plus the VNets that resolve it."
   type = object({
     zone_name           = string
     resource_group_name = string
@@ -105,7 +105,7 @@ variable "private_link_dns" {
 }
 
 variable "internal_dns_zone" {
-  description = "Private DNS zone internal dari stack 10-dns. Semua VNet di-link dengan auto-registration (R12)."
+  description = "Internal private DNS zone from the 10-dns stack. Every VNet is linked with auto-registration."
   type = object({
     name                = string
     resource_group_name = string
@@ -114,8 +114,8 @@ variable "internal_dns_zone" {
 
 variable "nat_gateways" {
   description = <<-EOT
-    NAT Gateway per region untuk outbound internet dengan IP tetap (R9). enabled = false untuk mode hemat:
-    resource dihapus, dan dibuat lagi saat butuh apt/pip.
+    NAT Gateway per region for outbound internet with a fixed IP. Set enabled = false to save cost:
+    the resource is removed and recreated when package installs are needed.
   EOT
   type = map(object({
     enabled             = bool
@@ -129,7 +129,7 @@ variable "nat_gateways" {
 }
 
 variable "bastion" {
-  description = "Azure Bastion Basic di hub (R5). enabled = false untuk mode hemat."
+  description = "Azure Bastion Basic in the hub. Set enabled = false to save cost."
   type = object({
     enabled             = bool
     name                = string
@@ -140,12 +140,12 @@ variable "bastion" {
 }
 
 variable "subscription_id" {
-  description = "ID subscription Azure untuk membangun ID import. Isi lewat environment variable TF_VAR_subscription_id; jangan ditulis di file yang di-commit."
+  description = "Azure subscription ID used to build import IDs. Set it through the TF_VAR_subscription_id environment variable; never write it in a committed file."
   type        = string
   nullable    = false
 
   validation {
     condition     = can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", var.subscription_id))
-    error_message = "subscription_id harus berupa GUID."
+    error_message = "subscription_id must be a GUID."
   }
 }

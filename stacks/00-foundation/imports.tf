@@ -1,5 +1,3 @@
-# Import satu kali (brownfield): mengambil resource yang dibuat lewat portal ke dalam state.
-# Setelah `terraform apply` sukses, file ini dihapus (lihat README > Import).
 locals {
   subscription_scope = "/subscriptions/${var.subscription_id}"
 }

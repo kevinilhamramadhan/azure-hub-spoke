@@ -1,14 +1,14 @@
 output "id" {
-  description = "ID storage account."
+  description = "Storage account ID."
   value       = azurerm_storage_account.this.id
 }
 
 output "name" {
-  description = "Nama storage account."
+  description = "Storage account name."
   value       = azurerm_storage_account.this.name
 }
 
 output "primary_blob_endpoint" {
-  description = "Endpoint blob (https://<nama>.blob.core.windows.net/)."
+  description = "Blob endpoint (https://<name>.blob.core.windows.net/)."
   value       = azurerm_storage_account.this.primary_blob_endpoint
 }

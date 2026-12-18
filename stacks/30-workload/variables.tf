@@ -1,18 +1,15 @@
 variable "tags" {
-  description = "Tag wajib di semua resource (R15): project, owner, env. Diisi dari stacks/common.tfvars."
+  description = "Required tags on every resource: project, owner, env. Set from stacks/common.tfvars."
   type        = map(string)
 
   validation {
     condition     = alltrue([for k in ["project", "owner", "env"] : contains(keys(var.tags), k)])
-    error_message = "tags wajib berisi project, owner, dan env."
+    error_message = "tags must include project, owner, and env."
   }
 }
 
-# ---------------------------------------------------------------------------
-# Referensi ke resource milik stack lain (dibaca lewat data source, berdasarkan nama)
-# ---------------------------------------------------------------------------
 variable "subnets" {
-  description = "Subnet dari stack 20-network yang dipakai di sini, key pendek => lokasi subnet."
+  description = "Subnets from the 20-network stack used here, short key => subnet location."
   type = map(object({
     name                 = string
     virtual_network_name = string
@@ -21,7 +18,7 @@ variable "subnets" {
 }
 
 variable "application_security_groups" {
-  description = "ASG dari stack 20-network, key pendek => lokasi ASG."
+  description = "ASGs from the 20-network stack, short key => ASG location."
   type = map(object({
     name                = string
     resource_group_name = string
@@ -29,7 +26,7 @@ variable "application_security_groups" {
 }
 
 variable "private_dns_zones" {
-  description = "Private DNS zone dari stack 20-network untuk DNS zone group private endpoint."
+  description = "Private DNS zone from the 20-network stack for the private endpoint DNS zone group."
   type = map(object({
     name                = string
     resource_group_name = string
@@ -37,7 +34,7 @@ variable "private_dns_zones" {
 }
 
 variable "public_dns_zone" {
-  description = "Zone publik aplikasi dari stack 10-dns, tempat record apex alias ke IP public LB."
+  description = "Public application zone from the 10-dns stack, holding the apex alias record to the public LB IP."
   type = object({
     name                = string
     resource_group_name = string
@@ -46,11 +43,8 @@ variable "public_dns_zone" {
   })
 }
 
-# ---------------------------------------------------------------------------
-# Compute
-# ---------------------------------------------------------------------------
 variable "ssh_public_key" {
-  description = "Resource SSH public key Azure yang dipakai semua VM (public key bukan rahasia)."
+  description = "Azure SSH public key resource used by every VM (a public key is not a secret)."
   type = object({
     name                = string
     resource_group_name = string
@@ -60,7 +54,7 @@ variable "ssh_public_key" {
 }
 
 variable "virtual_machines" {
-  description = "VM Linux, key = nama VM. subnet/asgs/load_balancer berisi key dari variable lain."
+  description = "Linux VMs, key = VM name. subnet/asgs/load_balancer hold keys from other variables."
   type = map(object({
     resource_group_name              = string
     location                         = string
@@ -77,11 +71,8 @@ variable "virtual_machines" {
   }))
 }
 
-# ---------------------------------------------------------------------------
-# Load balancer (R7 public, R8 internal)
-# ---------------------------------------------------------------------------
 variable "load_balancers" {
-  description = "Load balancer Standard. Isi public_ip untuk public LB, atau subnet untuk internal LB."
+  description = "Standard load balancers. Set public_ip for a public LB, or subnet for an internal LB."
   type = map(object({
     name                = string
     resource_group_name = string
@@ -108,11 +99,8 @@ variable "load_balancers" {
   }))
 }
 
-# ---------------------------------------------------------------------------
-# Storage (R10 private endpoint, R11 service endpoint)
-# ---------------------------------------------------------------------------
 variable "storage_accounts" {
-  description = "Storage account, key pendek => konfigurasi. allowed_subnets berisi key dari var.subnets."
+  description = "Storage accounts, short key => configuration. allowed_subnets holds keys from var.subnets."
   type = map(object({
     name                          = string
     resource_group_name           = string
@@ -124,7 +112,7 @@ variable "storage_accounts" {
 }
 
 variable "private_endpoints" {
-  description = "Private endpoint ke storage account, key = nama private endpoint."
+  description = "Private endpoints to storage accounts, key = private endpoint name."
   type = map(object({
     resource_group_name             = string
     location                        = string
@@ -138,7 +126,7 @@ variable "private_endpoints" {
 }
 
 variable "role_assignments" {
-  description = "RBAC managed identity VM ke storage account (least privilege), key bebas yang deskriptif."
+  description = "RBAC assignments from VM managed identities to storage accounts (least privilege), key = any descriptive name."
   type = map(object({
     virtual_machine = string
     storage_account = string
@@ -147,12 +135,12 @@ variable "role_assignments" {
 }
 
 variable "subscription_id" {
-  description = "ID subscription Azure untuk membangun ID import. Isi lewat environment variable TF_VAR_subscription_id; jangan ditulis di file yang di-commit."
+  description = "Azure subscription ID used to build import IDs. Set it through the TF_VAR_subscription_id environment variable; never write it in a committed file."
   type        = string
   nullable    = false
 
   validation {
     condition     = can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", var.subscription_id))
-    error_message = "subscription_id harus berupa GUID."
+    error_message = "subscription_id must be a GUID."
   }
 }

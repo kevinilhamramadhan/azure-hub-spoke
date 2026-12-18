@@ -1,8 +1,7 @@
-# Modul `storage-account`
+# Module `storage-account`
 
-Storage account StorageV2 dengan baseline keamanan: tanpa access key, tanpa akses anonim, TLS 1.2, firewall default Deny, soft delete.
+StorageV2 account with a security baseline: shared key access disabled, no anonymous access, TLS 1.2, firewall default Deny, and soft delete.
 
-<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -31,21 +30,20 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| <a name="input_allowed_subnet_ids"></a> [allowed\_subnet\_ids](#input\_allowed\_subnet\_ids) | Subnet yang diizinkan firewall storage (butuh service endpoint Microsoft.Storage di subnet). | `list(string)` | `[]` | no |
-| <a name="input_blob_soft_delete_retention_days"></a> [blob\_soft\_delete\_retention\_days](#input\_blob\_soft\_delete\_retention\_days) | Retensi soft delete blob dan container (hari). | `number` | `7` | no |
-| <a name="input_containers"></a> [containers](#input\_containers) | Nama container blob yang dibuat (semuanya private). | `set(string)` | `[]` | no |
-| <a name="input_location"></a> [location](#input\_location) | Region Azure storage account. | `string` | n/a | yes |
-| <a name="input_name"></a> [name](#input\_name) | Nama storage account (3-24 huruf kecil/angka, unik global). | `string` | n/a | yes |
-| <a name="input_public_network_access_enabled"></a> [public\_network\_access\_enabled](#input\_public\_network\_access\_enabled) | false = endpoint publik dimatikan total (akses hanya lewat private endpoint). | `bool` | `false` | no |
-| <a name="input_replication_type"></a> [replication\_type](#input\_replication\_type) | Tipe replikasi (LRS, ZRS, GRS, ...). | `string` | `"LRS"` | no |
-| <a name="input_resource_group_name"></a> [resource\_group\_name](#input\_resource\_group\_name) | Resource group storage account. | `string` | n/a | yes |
-| <a name="input_tags"></a> [tags](#input\_tags) | Tag storage account. | `map(string)` | `{}` | no |
+| <a name="input_allowed_subnet_ids"></a> [allowed\_subnet\_ids](#input\_allowed\_subnet\_ids) | Subnets allowed by the storage firewall (requires the Microsoft.Storage service endpoint on the subnet). | `list(string)` | `[]` | no |
+| <a name="input_blob_soft_delete_retention_days"></a> [blob\_soft\_delete\_retention\_days](#input\_blob\_soft\_delete\_retention\_days) | Soft delete retention for blobs and containers (days). | `number` | `7` | no |
+| <a name="input_containers"></a> [containers](#input\_containers) | Blob containers to create (all private). | `set(string)` | `[]` | no |
+| <a name="input_location"></a> [location](#input\_location) | Azure region of the storage account. | `string` | n/a | yes |
+| <a name="input_name"></a> [name](#input\_name) | Storage account name (3-24 lowercase letters/digits, globally unique). | `string` | n/a | yes |
+| <a name="input_public_network_access_enabled"></a> [public\_network\_access\_enabled](#input\_public\_network\_access\_enabled) | false = public endpoint fully disabled (access only through a private endpoint). | `bool` | `false` | no |
+| <a name="input_replication_type"></a> [replication\_type](#input\_replication\_type) | Replication type (LRS, ZRS, GRS, ...). | `string` | `"LRS"` | no |
+| <a name="input_resource_group_name"></a> [resource\_group\_name](#input\_resource\_group\_name) | Resource group for the storage account. | `string` | n/a | yes |
+| <a name="input_tags"></a> [tags](#input\_tags) | Tags for the storage account. | `map(string)` | `{}` | no |
 
 ## Outputs
 
 | Name | Description |
 | ---- | ----------- |
-| <a name="output_id"></a> [id](#output\_id) | ID storage account. |
-| <a name="output_name"></a> [name](#output\_name) | Nama storage account. |
-| <a name="output_primary_blob_endpoint"></a> [primary\_blob\_endpoint](#output\_primary\_blob\_endpoint) | Endpoint blob (https://<nama>.blob.core.windows.net/). |
-<!-- END_TF_DOCS -->
+| <a name="output_id"></a> [id](#output\_id) | Storage account ID. |
+| <a name="output_name"></a> [name](#output\_name) | Storage account name. |
+| <a name="output_primary_blob_endpoint"></a> [primary\_blob\_endpoint](#output\_primary\_blob\_endpoint) | Blob endpoint (https://<name>.blob.core.windows.net/). |

@@ -19,7 +19,7 @@ resource "azurerm_network_interface" "this" {
 }
 
 resource "azurerm_linux_virtual_machine" "this" {
-  #checkov:skip=CKV_AZURE_50:VM agent extension dibutuhkan untuk manajemen tanpa Bastion (Run Command) dan agen monitoring.
+
   name                            = var.name
   location                        = var.location
   resource_group_name             = var.resource_group_name
@@ -50,13 +50,11 @@ resource "azurerm_linux_virtual_machine" "this" {
     version   = var.source_image_reference.version
   }
 
-  # Ditulis eksplisit dengan nilai default Azure supaya plan tidak menampilkan perubahan kosong.
   additional_capabilities {
     ultra_ssd_enabled   = false
     hibernation_enabled = false
   }
 
-  # Boot diagnostics dengan managed storage account (tanpa storage account sendiri).
   boot_diagnostics {}
 
   dynamic "identity" {
@@ -67,8 +65,7 @@ resource "azurerm_linux_virtual_machine" "this" {
   }
 
   lifecycle {
-    # Image "latest" hanya dibaca saat VM dibuat; versi baru di marketplace tidak boleh memicu
-    # pembuatan ulang VM. Patch OS dilakukan di dalam VM (apt), bukan dengan mengganti image.
+
     ignore_changes = [source_image_reference[0].version]
   }
 }

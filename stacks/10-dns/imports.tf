@@ -1,4 +1,3 @@
-# Import satu kali (brownfield). Hapus file ini setelah `terraform apply` sukses.
 locals {
   dns_rg = "/subscriptions/${var.subscription_id}/resourceGroups/rg-kopi-dns/providers/Microsoft.Network"
 }

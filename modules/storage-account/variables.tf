@@ -1,55 +1,55 @@
 variable "name" {
-  description = "Nama storage account (3-24 huruf kecil/angka, unik global)."
+  description = "Storage account name (3-24 lowercase letters/digits, globally unique)."
   type        = string
 
   validation {
     condition     = can(regex("^[a-z0-9]{3,24}$", var.name))
-    error_message = "Nama storage account harus 3-24 karakter huruf kecil atau angka."
+    error_message = "Storage account name must be 3-24 lowercase letters or digits."
   }
 }
 
 variable "resource_group_name" {
-  description = "Resource group storage account."
+  description = "Resource group for the storage account."
   type        = string
 }
 
 variable "location" {
-  description = "Region Azure storage account."
+  description = "Azure region of the storage account."
   type        = string
 }
 
 variable "replication_type" {
-  description = "Tipe replikasi (LRS, ZRS, GRS, ...)."
+  description = "Replication type (LRS, ZRS, GRS, ...)."
   type        = string
   default     = "LRS"
 }
 
 variable "public_network_access_enabled" {
-  description = "false = endpoint publik dimatikan total (akses hanya lewat private endpoint)."
+  description = "false = public endpoint fully disabled (access only through a private endpoint)."
   type        = bool
   default     = false
 }
 
 variable "allowed_subnet_ids" {
-  description = "Subnet yang diizinkan firewall storage (butuh service endpoint Microsoft.Storage di subnet)."
+  description = "Subnets allowed by the storage firewall (requires the Microsoft.Storage service endpoint on the subnet)."
   type        = list(string)
   default     = []
 }
 
 variable "blob_soft_delete_retention_days" {
-  description = "Retensi soft delete blob dan container (hari)."
+  description = "Soft delete retention for blobs and containers (days)."
   type        = number
   default     = 7
 }
 
 variable "containers" {
-  description = "Nama container blob yang dibuat (semuanya private)."
+  description = "Blob containers to create (all private)."
   type        = set(string)
   default     = []
 }
 
 variable "tags" {
-  description = "Tag storage account."
+  description = "Tags for the storage account."
   type        = map(string)
   default     = {}
 }

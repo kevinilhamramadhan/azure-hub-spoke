@@ -1,22 +1,22 @@
 variable "name" {
-  description = "Nama network security group."
+  description = "Network security group name."
   type        = string
 }
 
 variable "resource_group_name" {
-  description = "Resource group tempat NSG dibuat."
+  description = "Resource group where the NSG is created."
   type        = string
 }
 
 variable "location" {
-  description = "Region Azure NSG."
+  description = "Azure region of the NSG."
   type        = string
 }
 
 variable "rules" {
   description = <<-EOT
-    Aturan NSG, key = nama rule. Isi salah satu dari *_address_prefix atau *_application_security_group_ids
-    untuk sumber/tujuan, dan salah satu dari destination_port_range atau destination_port_ranges.
+    NSG rules, key = rule name. Set either *_address_prefix or *_application_security_group_ids
+    for source/destination, and either destination_port_range or destination_port_ranges.
   EOT
   type = map(object({
     priority                                   = number
@@ -36,27 +36,27 @@ variable "rules" {
 
   validation {
     condition     = alltrue([for r in values(var.rules) : r.priority >= 100 && r.priority <= 4096])
-    error_message = "Priority NSG harus di antara 100 dan 4096."
+    error_message = "NSG priority must be between 100 and 4096."
   }
 
   validation {
     condition     = alltrue([for r in values(var.rules) : contains(["Inbound", "Outbound"], r.direction)])
-    error_message = "direction harus Inbound atau Outbound."
+    error_message = "direction must be Inbound or Outbound."
   }
 
   validation {
     condition     = alltrue([for r in values(var.rules) : contains(["Allow", "Deny"], r.access)])
-    error_message = "access harus Allow atau Deny."
+    error_message = "access must be Allow or Deny."
   }
 
   validation {
     condition     = alltrue([for r in values(var.rules) : (r.destination_port_range == null) != (r.destination_port_ranges == null)])
-    error_message = "Isi tepat satu dari destination_port_range atau destination_port_ranges."
+    error_message = "Set exactly one of destination_port_range or destination_port_ranges."
   }
 }
 
 variable "tags" {
-  description = "Tag yang dipasang ke NSG."
+  description = "Tags applied to the NSG."
   type        = map(string)
   default     = {}
 }

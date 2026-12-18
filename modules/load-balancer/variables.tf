@@ -1,22 +1,22 @@
 variable "name" {
-  description = "Nama load balancer."
+  description = "Load balancer name."
   type        = string
 }
 
 variable "resource_group_name" {
-  description = "Resource group load balancer."
+  description = "Resource group for the load balancer."
   type        = string
 }
 
 variable "location" {
-  description = "Region Azure load balancer."
+  description = "Azure region of the load balancer."
   type        = string
 }
 
 variable "frontend" {
   description = <<-EOT
-    Frontend IP. Public LB: isi public_ip_address_id. Internal LB: isi subnet_id
-    (dan private_ip_address untuk IP statis).
+    Frontend IP. Public LB: set public_ip_address_id. Internal LB: set subnet_id
+    (and private_ip_address for a static IP).
   EOT
   type = object({
     name                 = string
@@ -28,12 +28,12 @@ variable "frontend" {
 
   validation {
     condition     = (var.frontend.public_ip_address_id == null) != (var.frontend.subnet_id == null)
-    error_message = "Isi tepat satu dari frontend.public_ip_address_id (public LB) atau frontend.subnet_id (internal LB)."
+    error_message = "Set exactly one of frontend.public_ip_address_id (public LB) or frontend.subnet_id (internal LB)."
   }
 }
 
 variable "backend_pool_name" {
-  description = "Nama backend address pool."
+  description = "Backend address pool name."
   type        = string
 }
 
@@ -51,12 +51,12 @@ variable "probe" {
 
   validation {
     condition     = contains(["Tcp", "Http", "Https"], var.probe.protocol)
-    error_message = "probe.protocol harus Tcp, Http, atau Https."
+    error_message = "probe.protocol must be Tcp, Http, or Https."
   }
 }
 
 variable "rules" {
-  description = "Load balancing rule, key = nama rule. Semua rule memakai frontend, pool, dan probe di atas."
+  description = "Load balancing rules, key = rule name. All rules use the frontend, pool, and probe above."
   type = map(object({
     protocol                = optional(string, "Tcp")
     frontend_port           = number
@@ -69,7 +69,7 @@ variable "rules" {
 }
 
 variable "tags" {
-  description = "Tag load balancer."
+  description = "Tags for the load balancer."
   type        = map(string)
   default     = {}
 }

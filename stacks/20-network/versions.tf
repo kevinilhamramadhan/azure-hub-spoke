@@ -8,6 +8,4 @@ terraform {
     }
   }
 
-  # State lokal (sesuai keputusan proyek). File terraform.tfstate di folder ini TIDAK di-commit
-  # (lihat .gitignore). Untuk kerja tim/CI, ganti ke backend "azurerm" (lihat README).
 }

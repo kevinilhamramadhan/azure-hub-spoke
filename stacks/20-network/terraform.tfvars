@@ -1,5 +1,3 @@
-# Spoke api ada di Korea Central (region lain dari hub East Asia), tersambung ke hub lewat global VNet peering.
-
 vnets = {
   "hub" = {
     name                  = "vnet-kopi-hub"
@@ -46,8 +44,6 @@ application_security_groups = {
   "data" = { name = "asg-kopi-data", resource_group_name = "rg-kopi-data", location = "koreacentral" }
 }
 
-# Pola tiap NSG: allow spesifik (500-599) lalu deny-vnet (4000) yang menimpa aturan default
-# AllowVnetInBound/OutBound (65000). Hasilnya: semua trafik antar-VNet ditolak kecuali yang disebut.
 network_security_groups = {
   "nva" = {
     name                = "nsg-kopi-nva"
@@ -105,7 +101,6 @@ network_security_groups = {
   }
 }
 
-# Next hop = IP privat statis NVA (vm-nva01).
 route_tables = {
   "web" = {
     name                = "rt-kopi-web"
@@ -141,7 +136,7 @@ private_link_dns = {
   zone_name           = "privatelink.blob.core.windows.net"
   resource_group_name = "rg-kopi-api"
   links = {
-    # Nama acak buatan wizard private endpoint di portal, dipertahankan supaya tidak dibuat ulang.
+
     "spoke-api" = { vnet = "spoke-api", name = "ekdhrzbnawbre" }
   }
 }
@@ -151,7 +146,6 @@ internal_dns_zone = {
   resource_group_name = "rg-kopi-dns"
 }
 
-# Mode hemat: NAT dan Bastion dimatikan di luar sesi. Ubah enabled = true lalu apply saat dibutuhkan.
 nat_gateways = {
   "web" = {
     enabled             = false

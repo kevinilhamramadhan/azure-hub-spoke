@@ -1,5 +1,3 @@
-# Import satu kali (brownfield). Hapus file ini setelah `terraform apply` sukses.
-# ID dibangun dari nilai di terraform.tfvars, jadi tidak ada ID yang ditulis dua kali.
 locals {
   sub = "/subscriptions/${var.subscription_id}"
 

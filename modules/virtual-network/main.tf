@@ -6,8 +6,6 @@ resource "azurerm_virtual_network" "this" {
   tags                = var.tags
 }
 
-# Subnet sebagai resource terpisah (bukan blok inline di VNet) supaya asosiasi NSG,
-# route table, dan service endpoint bisa dikelola per subnet.
 resource "azurerm_subnet" "this" {
   for_each = var.subnets
 

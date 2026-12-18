@@ -42,7 +42,7 @@ resource "azurerm_lb_rule" "this" {
   protocol                       = each.value.protocol
   frontend_port                  = each.value.frontend_port
   backend_port                   = each.value.backend_port
-  # Outbound VM lewat NAT Gateway, bukan SNAT load balancer.
+
   disable_outbound_snat   = each.value.disable_outbound_snat
   idle_timeout_in_minutes = each.value.idle_timeout_in_minutes
   floating_ip_enabled     = each.value.floating_ip_enabled

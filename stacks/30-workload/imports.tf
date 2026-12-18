@@ -1,8 +1,6 @@
-# Import satu kali (brownfield). Hapus file ini setelah `terraform apply` sukses.
 locals {
   sub = "/subscriptions/${var.subscription_id}"
 
-  # Nama role assignment adalah GUID acak buatan portal, jadi satu-satunya ID yang ditulis manual.
   import_role_assignment_names = {
     "api01-read-menu"  = "3977736a-6655-423b-bbec-556ccd2e24aa"
     "web01-write-logs" = "b4ceb612-9390-45b1-afb8-0959f324fd85"

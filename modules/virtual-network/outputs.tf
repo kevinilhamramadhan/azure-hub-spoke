@@ -1,14 +1,14 @@
 output "id" {
-  description = "ID virtual network."
+  description = "Virtual network ID."
   value       = azurerm_virtual_network.this.id
 }
 
 output "name" {
-  description = "Nama virtual network."
+  description = "Virtual network name."
   value       = azurerm_virtual_network.this.name
 }
 
 output "subnet_ids" {
-  description = "Map nama subnet => ID subnet."
+  description = "Map of subnet name => subnet ID."
   value       = { for k, s in azurerm_subnet.this : k => s.id }
 }

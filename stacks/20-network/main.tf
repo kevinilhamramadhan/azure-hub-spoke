@@ -1,6 +1,5 @@
 locals {
-  # Daftar "vnet/subnet" untuk setiap asosiasi, dibangun dari input statis (tfvars),
-  # sehingga key for_each selalu diketahui saat plan.
+
   nsg_by_subnet = merge([
     for nk, n in var.network_security_groups : {
       for s in n.subnets : "${s.vnet}/${s.subnet}" => nk
@@ -28,9 +27,6 @@ locals {
   ]...)
 }
 
-# ---------------------------------------------------------------------------
-# Application security group (R6)
-# ---------------------------------------------------------------------------
 resource "azurerm_application_security_group" "this" {
   for_each = var.application_security_groups
 
@@ -40,9 +36,6 @@ resource "azurerm_application_security_group" "this" {
   tags                = var.tags
 }
 
-# ---------------------------------------------------------------------------
-# NSG (R6). Aturan memakai ASG, bukan IP, sehingga VM baru cukup dimasukkan ke ASG.
-# ---------------------------------------------------------------------------
 module "nsg" {
   source   = "../../modules/network-security-group"
   for_each = var.network_security_groups
@@ -70,16 +63,13 @@ module "nsg" {
   }
 }
 
-# ---------------------------------------------------------------------------
-# Route table (R4): spoke web <-> spoke api lewat NVA.
-# ---------------------------------------------------------------------------
 resource "azurerm_route_table" "this" {
   for_each = var.route_tables
 
   name                = each.value.name
   resource_group_name = each.value.resource_group_name
   location            = each.value.location
-  # Route BGP tidak dipakai (tanpa VPN/ExpressRoute); tetap diizinkan sesuai default Azure.
+
   bgp_route_propagation_enabled = true
   tags                          = var.tags
 }
@@ -95,11 +85,6 @@ resource "azurerm_route" "this" {
   next_hop_in_ip_address = each.value.next_hop_in_ip_address
 }
 
-# ---------------------------------------------------------------------------
-# Service endpoint policy (R11)
-# ---------------------------------------------------------------------------
-# ID storage account dibangun dari nama, bukan data source: storage account dibuat di stack
-# 30-workload (yang berjalan SETELAH stack ini), jadi lookup akan gagal saat deploy dari nol.
 locals {
   subscription_id = data.azurerm_client_config.current.subscription_id
 }
@@ -117,14 +102,11 @@ resource "azurerm_subnet_service_endpoint_storage_policy" "this" {
   definition {
     name    = each.value.definition_name
     service = "Microsoft.Storage"
-    # Hanya storage account ini yang bisa dijangkau lewat service endpoint dari subnet terkait.
+
     service_resources = [for sa in each.value.storage_accounts : "/subscriptions/${local.subscription_id}/resourceGroups/${sa.resource_group_name}/providers/Microsoft.Storage/storageAccounts/${sa.name}"]
   }
 }
 
-# ---------------------------------------------------------------------------
-# VNet + subnet (R1)
-# ---------------------------------------------------------------------------
 module "vnet" {
   source   = "../../modules/virtual-network"
   for_each = var.vnets
@@ -158,9 +140,6 @@ module "vnet" {
   }
 }
 
-# ---------------------------------------------------------------------------
-# Peering hub <-> spoke (R1). Spoke tidak saling peering: trafik spoke-ke-spoke lewat NVA hub.
-# ---------------------------------------------------------------------------
 resource "azurerm_virtual_network_peering" "hub_to_spoke" {
   for_each = local.spokes
 
@@ -168,7 +147,7 @@ resource "azurerm_virtual_network_peering" "hub_to_spoke" {
   resource_group_name       = var.vnets[var.hub_vnet_key].resource_group_name
   virtual_network_name      = module.vnet[var.hub_vnet_key].name
   remote_virtual_network_id = module.vnet[each.key].id
-  # Paket yang masuk ke hub dari spoke selalu berasal dari spoke itu sendiri, jadi tidak perlu.
+
   allow_forwarded_traffic = false
 }
 
@@ -179,13 +158,10 @@ resource "azurerm_virtual_network_peering" "spoke_to_hub" {
   resource_group_name       = each.value.resource_group_name
   virtual_network_name      = module.vnet[each.key].name
   remote_virtual_network_id = module.vnet[var.hub_vnet_key].id
-  # Wajib true: paket dari spoke lain yang diteruskan NVA masuk ke spoke ini lewat peering hub.
+
   allow_forwarded_traffic = true
 }
 
-# ---------------------------------------------------------------------------
-# Private DNS (R10, R12)
-# ---------------------------------------------------------------------------
 resource "azurerm_private_dns_zone" "privatelink_blob" {
   name                = var.private_link_dns.zone_name
   resource_group_name = var.private_link_dns.resource_group_name
@@ -198,12 +174,11 @@ resource "azurerm_private_dns_zone_virtual_network_link" "privatelink_blob" {
   name                = each.value.name
   private_dns_zone_id = azurerm_private_dns_zone.privatelink_blob.id
   virtual_network_id  = module.vnet[each.value.vnet].id
-  # Record privatelink dikelola zone group private endpoint, bukan auto-registration VM.
+
   registration_enabled = false
   tags                 = var.tags
 }
 
-# Zone dimiliki stack 10-dns; di sini hanya dibaca (data source), lalu di-link ke VNet.
 data "azurerm_private_dns_zone" "internal" {
   name                = var.internal_dns_zone.name
   resource_group_name = var.internal_dns_zone.resource_group_name
@@ -215,14 +190,11 @@ resource "azurerm_private_dns_zone_virtual_network_link" "internal" {
   name                = each.value.private_dns_link_name
   private_dns_zone_id = data.azurerm_private_dns_zone.internal.id
   virtual_network_id  = module.vnet[each.key].id
-  # Auto-registration: VM di VNet ini otomatis mendapat record A <nama-vm>.kopi.internal.
+
   registration_enabled = true
   tags                 = var.tags
 }
 
-# ---------------------------------------------------------------------------
-# NAT Gateway (R9)
-# ---------------------------------------------------------------------------
 resource "azurerm_public_ip" "nat" {
   for_each = { for k, g in var.nat_gateways : k => g if g.enabled }
 
@@ -259,9 +231,6 @@ resource "azurerm_subnet_nat_gateway_association" "this" {
   nat_gateway_id = azurerm_nat_gateway.this[each.value].id
 }
 
-# ---------------------------------------------------------------------------
-# Bastion (R5)
-# ---------------------------------------------------------------------------
 resource "azurerm_public_ip" "bastion" {
   count = var.bastion.enabled ? 1 : 0
 

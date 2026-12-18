@@ -1,9 +1,9 @@
 output "id" {
-  description = "ID network security group."
+  description = "Network security group ID."
   value       = azurerm_network_security_group.this.id
 }
 
 output "name" {
-  description = "Nama network security group."
+  description = "Network security group name."
   value       = azurerm_network_security_group.this.name
 }

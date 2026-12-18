@@ -1,7 +1,5 @@
 name: terraform-ci
 
-# Pemeriksaan statis saja: tidak login ke Azure dan tidak butuh state.
-# plan/apply dijalankan dari laptop karena state disimpan lokal (lihat README).
 on:
   pull_request:
   push:
@@ -48,7 +46,7 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: "~1.17"
-      - name: terraform init (tanpa backend)
+      - name: terraform init (no backend)
         working-directory: ${{ matrix.dir }}
         run: terraform init -backend=false -input=false
       - name: terraform validate
@@ -79,4 +77,4 @@ jobs:
       - name: checkov
         run: |
           pip install --quiet checkov==3.4.14
-          checkov -d . --framework terraform --compact --quiet
+          checkov -d . --config-file .checkov.yaml --quiet

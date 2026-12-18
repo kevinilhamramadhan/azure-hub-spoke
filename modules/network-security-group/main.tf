@@ -5,8 +5,6 @@ resource "azurerm_network_security_group" "this" {
   tags                = var.tags
 }
 
-# Rule dibuat sebagai resource terpisah (bukan blok inline security_rule) supaya
-# menambah/mengubah satu rule tidak menulis ulang seluruh NSG. Jangan dicampur dengan inline rule.
 resource "azurerm_network_security_rule" "this" {
   for_each = var.rules
 
